@@ -35,9 +35,14 @@ Standing up the domain controller from a fresh Windows Server 2019 install.
 * Additional Options: Leave defaults and click next
 * Paths: Leave defaults and click next
 * Review Options: Review the options and click next
-* Prerequisite Check: You should receive a message that reads, "All prerequisite checks passed successfully." Click install. 
+* Prerequisite Check: You should receive a message that reads, "All prerequisite checks passed successfully." Click install. Once the install is complete you machine will reboot.
 
 ![prereq passed](https://user-images.githubusercontent.com/101422939/185190845-7d269a46-71b5-49e5-9a2f-060073f652dc.png)
+
+Once the reboot is complete you should see the login screen. The login screen shot display the username as playground\Administrator. This means we are joined to the domain. Another way to check that we are joined to the domain is to open Server Manager as seen below.
+
+![domain joined](https://user-images.githubusercontent.com/101422939/185192857-2b7055d2-e199-407c-8bd8-ca36da6dca3e.png)
+
 
 
 ### LAPS install and configuration
