@@ -45,5 +45,37 @@ Once the reboot is complete you should see the login screen. The login screen sh
 
 The next step is to going the server and Windows 10 machine to the domain. This is pretty straightforward so I will not provide steps here. 
 
-### LAPS install and configuration
+### Installing LAPS
+For the installation and setup of LAPS I must give credit to [4sysop](https://4sysops.com/archives/how-to-install-and-configure-microsoft-laps/). I followed their steps however, I did run into a few issues which are detailed below. 
+
+Start by downloading the msi file from [https://www.microsoft.com/en-us/download/details.aspx?id=46899](https://www.microsoft.com/en-us/download/details.aspx?id=46899). Once the file is download, run the msi file. Click through the install accepting the defaults.
+
+Install AdmPwd.PS. This module is used to configure LAPS. Open Powershell and run `Install-Module AdmPwd.PS` (This step is not shown in the 4sysops link). You will be prompted asking if you want to install this module. Choose Yes.
+
+Once you have it installed, import the module by running `Import-Module AdmPwd.PS`
+
+Now we much extend the AD schema by running `Update-AdmPwdADSchema`.
+
+The 4sysops link tells us to run `Find-AdmPwdExtendedRights -Identity “Workstations” | ft` as the next step. In my command I replaced `Workstations` with `Computers` since that is where my domain joined machines reside. When running the `Find-AdmPwdExtendedRights` command I got the following error. 
+
+![error](https://user-images.githubusercontent.com/101422939/185222115-34b90e02-2e40-4466-9d1a-c523f2cc3dad.png)
+
+The reason I was getting an error is because `Find-AdmPwdExtendedRights` is expecting an OU and not a container. So, let's create an OU and move our machines into it. 
+
+To create a new OU, open Active Directory Users and Computers. Right click on the domain, go down to New and select Organizational Unit (OU). 
+
+![new OU](https://user-images.githubusercontent.com/101422939/185222789-3b4b7935-fd68-49de-bed0-abd4cf5dd126.png)
+
+I called my OU Domain_Computers. Then I created two sub OU's for Servers and Endpoints. Once my OU's were created I moved my lab-server machine into the Servers OU.
+
+![final_OU](https://user-images.githubusercontent.com/101422939/185223496-41746268-6828-4c6b-993f-b8d7c0f56dd8.png)
+
+Now when I can run `Find-AdmPwdExtendedRights -Identity 'OU=Servers,OU=Domain_Computers,DC=playgound,DC=lab'` and it completes without error. Now, what this shows us is who has access to the passwords stored in AD. By default only Domain Admins and NT Authority\System have access. 
+
+![extended_rights](https://user-images.githubusercontent.com/101422939/185224187-4061eab3-d57c-417d-9dce-d10dbef98199.png)
+
+
+
+
+
 ### Managing local admin with LAPS
