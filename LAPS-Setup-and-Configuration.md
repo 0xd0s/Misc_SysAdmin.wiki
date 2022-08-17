@@ -48,13 +48,17 @@ The next step is to going the server and Windows 10 machine to the domain. This 
 ### Installing LAPS
 For the installation and setup of LAPS I must give credit to [4sysop](https://4sysops.com/archives/how-to-install-and-configure-microsoft-laps/). I followed their steps however, I did run into a few issues which are detailed below. 
 
-Start by downloading the msi file from [https://www.microsoft.com/en-us/download/details.aspx?id=46899](https://www.microsoft.com/en-us/download/details.aspx?id=46899). Once the file is download, run the msi file. Click through the install accepting the defaults.
+Start by downloading the msi file from [https://www.microsoft.com/en-us/download/details.aspx?id=46899](https://www.microsoft.com/en-us/download/details.aspx?id=46899). Once the file is download, run the msi file. In the Custom Setup page choose Management Tools as seen below. 
+
+![install](https://user-images.githubusercontent.com/101422939/185241560-238e034f-3509-43ec-a7a6-9d043baf5edc.png)
+
+* Note: I attempted to use AdmPwd GPO Extension in the custom setup. However, with this selection is did not install the GPO templates for some reason. After some playing around, it seems the Management Tools selections works. 
 
 Install AdmPwd.PS. This module is used to configure LAPS. Open Powershell and run `Install-Module AdmPwd.PS` (This step is not shown in the 4sysops link). You will be prompted asking if you want to install this module. Choose Yes.
 
 Once you have it installed, import the module by running `Import-Module AdmPwd.PS`
 
-Now we much extend the AD schema by running `Update-AdmPwdADSchema`.
+Now we must extend the AD schema by running `Update-AdmPwdADSchema`.
 
 The 4sysops link tells us to run `Find-AdmPwdExtendedRights -Identity “Workstations” | ft` as the next step. In my command I replaced `Workstations` with `Computers` since that is where my domain joined machines reside. When running the `Find-AdmPwdExtendedRights` command I got the following error. 
 
@@ -74,6 +78,31 @@ Now when I can run `Find-AdmPwdExtendedRights -Identity 'OU=Servers,OU=Domain_Co
 
 ![extended_rights](https://user-images.githubusercontent.com/101422939/185224187-4061eab3-d57c-417d-9dce-d10dbef98199.png)
 
+Now we need to allow computer to update their own password. To achieve this we run `Set-AdmPwdComputerSelfPermission -Identity 'OU=Servers,OU=Domain_Computers,DC=playgound,DC=lab'`.
+
+Now we are ready to push the LAPS client component out. To do this we will create a GPO. 
+
+Open Group Policy Manager, drill down to our Domain_Computers OU and right click to create a new GPO. Give the GPO a name. I called it LAPS.
+
+ ![new OU](https://user-images.githubusercontent.com/101422939/185232225-142d0b42-67b9-449e-9853-a12a9f747b10.png)
+
+Right click the new GPO you just created and choose Edit. A Group Policy Management Edit pop up will appear. Open `Computer Configuration -> Policies -> Administrative Templates -> LAPS`. This is where we will configure our password polices.
+
+Right click on Password Settings and choose Edit. Once in the password settings select `Enable`. You can see that the default Password Length is 14 and Password Age is 30.
+
+![password Policy](https://user-images.githubusercontent.com/101422939/185242662-083921b3-b64b-4542-b86a-66aa5a1f811a.png)
+
+One other setting we want to enable is `Enable Local Admin Password Management`.
+
+![local admin](https://user-images.githubusercontent.com/101422939/185244757-6b65aa22-3399-4cad-9a52-68663bdc792c.png)
+
+The GPO we just created manages Local Administrator accounts at a high level. Now we need to push the LAPS client to our domain joined machines. 
+
+Inside the same Group Policy Management Editor navigate to `Computer Management -> Policies -> Software Settings` and right click `Software Installer` -> `New` -> `Package`. Choose the LASP msi file we downloaded at the beginning. The LASP msi file must be in a share that is accessible. 
+
+LAPS should be operational now. To verify this I went over to my lab_server machine and ran 'gpudate /force' from cmd.
+
+* work in process. Password not showing up in LAPS UI and lab-server is throwing an error in event viewer related to GPO. 
 
 
 
