@@ -43,7 +43,7 @@ Once the reboot is complete you should see the login screen. The login screen sh
 
 ![domain joined](https://user-images.githubusercontent.com/101422939/185192857-2b7055d2-e199-407c-8bd8-ca36da6dca3e.png)
 
-
+The next step is to going the server and Windows 10 machine to the domain. This is pretty straightforward so I will not provide steps here. 
 
 ### LAPS install and configuration
 ### Managing local admin with LAPS
