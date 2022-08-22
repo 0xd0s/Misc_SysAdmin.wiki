@@ -45,7 +45,7 @@ Once the reboot is complete you should see the login screen. The login screen sh
 
 The next step is to going the server and Windows 10 machine to the domain. This is pretty straightforward so I will not provide steps here. 
 
-### Installing LAPS
+## Installing LAPS
 For the installation and setup of LAPS I must give credit to [4sysop](https://4sysops.com/archives/how-to-install-and-configure-microsoft-laps/). I followed their steps however, I did run into a few issues which are detailed below. 
 
 Start by downloading the msi file from [https://www.microsoft.com/en-us/download/details.aspx?id=46899](https://www.microsoft.com/en-us/download/details.aspx?id=46899). Once the file is download, run the msi file. In the Custom Setup page choose Management Tools as seen below. 
