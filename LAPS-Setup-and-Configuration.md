@@ -83,6 +83,7 @@ The next step is to allow computers to update their own password. To achieve thi
 
 We are ready to push the LAPS client component out via GPO.
 
+### LAPS GPO
 Open Group Policy Manager, drill down to our Domain_Computers OU and right click to create a new GPO. Give the GPO a name. I called it LAPS.
 
 ![new OU](https://user-images.githubusercontent.com/101422939/185232225-142d0b42-67b9-449e-9853-a12a9f747b10.png)
