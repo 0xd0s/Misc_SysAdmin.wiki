@@ -106,6 +106,3 @@ Inside the same Group Policy Management Editor navigate to `Computer Management 
 LAPS should be operational now. You may need to run 'gpupdate /force' on the endpoint, in this case lab-filesvr. To verify that LAPS is working I opened LAPS UI on my lab-ad server and searched for lab-filesvr. I can see the password and the password's expiration date. Then try to login using the Administrator account and this new password.
 
 ![laps](https://user-images.githubusercontent.com/101422939/186028381-3b2225e4-4cc5-48e7-b958-c8527fbaae8d.png)
-
-
-### Managing local admin with LAPS
