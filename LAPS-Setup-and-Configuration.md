@@ -2,11 +2,11 @@
 
 A few years ago I was apart of a project to manage local administrator accounts using an enterprise PAM tool. Since completing that project I heard of LAPS and wondered what it brings to the table. At a high level LAPS, Local Administrator Password Solution, provides a way to manage local admin passwords on domain joined machines. The reason this is important is because LAPS helps to solve the problem of password reuse. At least for local accounts in domain joined machines. The goal of this write up is to get LAPS configured and to play around with its functionality.
 
-## Sections
-### Lab Environment
-My lab environment consists of three windows machines running on VMware Workstation Player. The machines consists of two servers (one will server as the DC and the other a domain joined server) running Windows Server 2019. The third machine is a windows 10 host playing the part of an end user.
+## Lab Environment
+My original environment consisted of three windows machines (DC, server, w10 endpoint). However, my host machine was unable to handle the work load so I ended up not using the w10 endpoint. The final environment is a DC (lab-ad) running Windows Server 2019 and a server (lab-filesvr) also running Windows Server 2019.
 
-Standing up the domain controller from a fresh Windows Server 2019 install.
+## Stand up DC from fresh Windows Server 2019 install
+
 1. Login to the Server 2019 machine. 
 2. Rename machine. I renamed my machine to 'lab-ad'.
 2. Set static IP
@@ -29,7 +29,7 @@ Standing up the domain controller from a fresh Windows Server 2019 install.
 
 ![promote to DC](https://user-images.githubusercontent.com/101422939/185185015-9f43beb1-a5e3-4f08-8451-63d51c78f45d.png)
 
-8. You are now prompted with a Active Directory Domain Services Configuration Wizard.
+8. You are now prompted with a Active Directory Domain Services Configuration Wizard. Follow the below steps in the wizard.
 * Deployment Configuration: Choose Add a new forest and enter your Root domain name. Here I called mine playground.lab. 
 * Domain Controller Options: Leave Forest and Domain functional level at 'Windows Server 2016'. Set a password for DSRM. This should be secure but since this is my lab environment I chose something fairly simple. 
 * Additional Options: Leave defaults and click next
@@ -39,7 +39,7 @@ Standing up the domain controller from a fresh Windows Server 2019 install.
 
 ![prereq passed](https://user-images.githubusercontent.com/101422939/185190845-7d269a46-71b5-49e5-9a2f-060073f652dc.png)
 
-Once the reboot is complete you should see the login screen. The login screen shot display the username as playground\Administrator. This means we are joined to the domain. Another way to check that we are joined to the domain is to open Server Manager as seen below.
+Once the reboot is complete you should see the login screen. The login screen should display the username as playground\Administrator. This means we are joined to the domain. Another way to check that we are joined to the domain is to open Server Manager as seen below.
 
 ![domain joined](https://user-images.githubusercontent.com/101422939/185192857-2b7055d2-e199-407c-8bd8-ca36da6dca3e.png)
 
@@ -52,7 +52,7 @@ Start by downloading the msi file from [https://www.microsoft.com/en-us/download
 
 ![install](https://user-images.githubusercontent.com/101422939/185241560-238e034f-3509-43ec-a7a6-9d043baf5edc.png)
 
-* Note: I attempted to use AdmPwd GPO Extension in the custom setup. However, with this selection is did not install the GPO templates for some reason. After some playing around, it seems the Management Tools selections works. 
+* Note: I attempted to use AdmPwd GPO Extension in the custom setup. However, it did not install the GPO templates for some reason. After some playing around, it seems the Management Tools selections works. 
 
 Install AdmPwd.PS. This module is used to configure LAPS. Open Powershell and run `Install-Module AdmPwd.PS` (This step is not shown in the 4sysops link). You will be prompted asking if you want to install this module. Choose Yes.
 
@@ -70,21 +70,22 @@ To create a new OU, open Active Directory Users and Computers. Right click on th
 
 ![new OU](https://user-images.githubusercontent.com/101422939/185222789-3b4b7935-fd68-49de-bed0-abd4cf5dd126.png)
 
-I called my OU Domain_Computers. Then I created two sub OU's for Servers and Endpoints. Once my OU's were created I moved my lab-server machine into the Servers OU.
+I called my OU Domain_Computers. Then I created two sub OU's for Servers and Endpoints. Once my OU's were created I moved my lab-filesvr machine into the Servers OU.
 
-![final_OU](https://user-images.githubusercontent.com/101422939/185223496-41746268-6828-4c6b-993f-b8d7c0f56dd8.png)
+![final-ou](https://user-images.githubusercontent.com/101422939/186028935-af621b89-b18e-48e9-822c-5e65b32a7a89.png)
 
-Now when I can run `Find-AdmPwdExtendedRights -Identity 'OU=Servers,OU=Domain_Computers,DC=playgound,DC=lab'` and it completes without error. Now, what this shows us is who has access to the passwords stored in AD. By default only Domain Admins and NT Authority\System have access. 
+
+Now when I run `Find-AdmPwdExtendedRights -Identity 'OU=Servers,OU=Domain_Computers,DC=playgound,DC=lab'` and it completes without error. What this shows us is who has access to the passwords stored in AD. By default only Domain Admins and NT Authority\System have access. 
 
 ![extended_rights](https://user-images.githubusercontent.com/101422939/185224187-4061eab3-d57c-417d-9dce-d10dbef98199.png)
 
-Now we need to allow computer to update their own password. To achieve this we run `Set-AdmPwdComputerSelfPermission -Identity 'OU=Servers,OU=Domain_Computers,DC=playgound,DC=lab'`.
+The next step is to allow computers to update their own password. To achieve this we run `Set-AdmPwdComputerSelfPermission -Identity 'OU=Servers,OU=Domain_Computers,DC=playgound,DC=lab'`.
 
-Now we are ready to push the LAPS client component out. To do this we will create a GPO. 
+We are ready to push the LAPS client component out via GPO.
 
 Open Group Policy Manager, drill down to our Domain_Computers OU and right click to create a new GPO. Give the GPO a name. I called it LAPS.
 
- ![new OU](https://user-images.githubusercontent.com/101422939/185232225-142d0b42-67b9-449e-9853-a12a9f747b10.png)
+![new OU](https://user-images.githubusercontent.com/101422939/185232225-142d0b42-67b9-449e-9853-a12a9f747b10.png)
 
 Right click the new GPO you just created and choose Edit. A Group Policy Management Edit pop up will appear. Open `Computer Configuration -> Policies -> Administrative Templates -> LAPS`. This is where we will configure our password polices.
 
@@ -100,11 +101,11 @@ The GPO we just created manages Local Administrator accounts at a high level. No
 
 Inside the same Group Policy Management Editor navigate to `Computer Management -> Policies -> Software Settings` and right click `Software Installer` -> `New` -> `Package`. Choose the LASP msi file we downloaded at the beginning. The LASP msi file must be in a share that is accessible. 
 
-LAPS should be operational now. To verify this I went over to my lab_server machine and ran 'gpudate /force' from cmd.
+![softwareDeployment](https://user-images.githubusercontent.com/101422939/186027878-9ccacc8b-a34b-48a3-b153-717b3a73becd.png)
 
-* work in process. Password not showing up in LAPS UI and lab-server is throwing an error in event viewer related to GPO. 
+LAPS should be operational now. You may need to run 'gpupdate /force' on the endpoint, in this case lab-filesvr. To verify that LAPS is working I opened LAPS UI on my lab-ad server and searched for lab-filesvr. I can see the password and the password's expiration date. Then try to login using the Administrator account and this new password.
 
-
+![laps](https://user-images.githubusercontent.com/101422939/186028381-3b2225e4-4cc5-48e7-b958-c8527fbaae8d.png)
 
 
 ### Managing local admin with LAPS
